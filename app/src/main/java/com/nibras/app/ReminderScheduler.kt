@@ -24,7 +24,6 @@ object ReminderScheduler {
         val pi = pending(context, id, title, body, speech)
         if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) else am.set(AlarmManager.RTC_WAKEUP, at, pi)
         // Repeating reminders are re-armed by the receiver after delivery to tolerate Doze.
-        pi.intent?.putExtra("interval", interval)
     }
     fun scheduleAll(context: Context) {
         setDaily(context, 1001, 7, 0, "أذكار الصباح", "حان وقت أذكار الصباح", "أذكار الصباح")
