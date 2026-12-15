@@ -33,6 +33,26 @@ jobs:
           cp -a app/src/main/assets/www/. public/
           test -f public/index.html
 
+      - name: Add web app icon and install metadata
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("public/index.html")
+          s = p.read_text(encoding="utf-8")
+          marker = '<meta charset="utf-8">'
+          tags = '''
+          <link rel="manifest" href="manifest.webmanifest">
+          <link rel="icon" type="image/png" href="icon-192.png">
+          <link rel="apple-touch-icon" href="apple-touch-icon.png">
+          <meta name="apple-mobile-web-app-capable" content="yes">
+          <meta name="apple-mobile-web-app-title" content="نبراس">
+          <meta name="apple-mobile-web-app-status-bar-style" content="default">
+          '''
+          if "manifest.webmanifest" not in s:
+              s = s.replace(marker, marker + tags, 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
