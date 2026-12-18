@@ -1,7 +1,7 @@
 NIBRAS — GOOGLE SHEETS ANALYTICS SETUP
 
-PART A — Create the Google Sheet receiver
-1. Create a new Google Sheet named: Nibras Statistics.
+PART A — Create a new Google Sheet receiver
+1. Create a brand-new Google Sheet named: Nibras Statistics.
 2. In the Sheet, open Extensions > Apps Script.
 3. Replace the editor contents with the full contents of Code.gs from this folder.
 4. Save the project.

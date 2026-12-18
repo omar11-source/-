@@ -14,6 +14,14 @@ const NIBRAS_DASHBOARD_SHEET = 'Dashboard';
 const NIBRAS_DOWNLOADS_SHEET = 'Downloads';
 const NIBRAS_ALLOWED_EVENTS = ['first_open', 'app_open', 'open'];
 
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('نبراس الحق')
+    .addItem('تحديث لوحة التحكم', 'setupDashboard')
+    .addItem('تسجيل تنزيلات APK', 'recordGitHubDownloadSnapshot')
+    .addToUi();
+}
+
 function doPost(e) {
   try {
     const data = readRequestData_(e);
@@ -44,6 +52,7 @@ function doPost(e) {
     } finally {
       lock.releaseLock();
     }
+    try { setupDashboard(); } catch (_) {}
     return json_({ ok: true });
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -132,7 +141,7 @@ function calculateStats_() {
   const idCol = ix['Install ID'], eventCol = ix['Event'], timeCol = ix['Timestamp'];
   const versionCol = ix['App Version'], platformCol = ix['Platform'], sdkCol = ix['Android SDK'];
 
-  const firstSeen = {}, latest = {}, daily = {}, weekly = {}, monthly = {}, versions = {};
+  const firstSeen = {}, latest = {}, perInstall = {}, daily = {}, weekly = {}, monthly = {}, versions = {};
   const activeToday = {}, active7 = {}, active30 = {};
   let firstOpens = 0, totalOpens = 0, eventCount = 0;
 
@@ -150,7 +159,10 @@ function calculateStats_() {
         if (!firstSeen[id] || (date && date < firstSeen[id])) firstSeen[id] = date || firstSeen[id] || null;
       }
     }
-    if (eventName === 'app_open' || eventName === 'open') totalOpens++;
+    if (eventName === 'app_open' || eventName === 'open') {
+      totalOpens++;
+      if (id) perInstall[id] = (perInstall[id] || 0) + 1;
+    }
 
     if (id && date) {
       if (!latest[id] || date > latest[id].timestamp) {
@@ -230,7 +242,9 @@ function calculateStats_() {
   result.devices = Object.keys(latest).map(function (id) {
     return {
       installId: id, lastActivity: latest[id].timestamp, lastEvent: latest[id].event,
-      version: latest[id].version, platform: latest[id].platform, sdk: latest[id].sdk
+      version: latest[id].version, platform: latest[id].platform, sdk: latest[id].sdk,
+      firstActivity: firstSeen[id] || null,
+      openCount: perInstall[id] || 0
     };
   }).sort(function (a, b) { return b.lastActivity - a.lastActivity; }).slice(0, 200);
   return result;
@@ -243,99 +257,99 @@ function setupDashboard() {
   const dash = ss.getSheetByName(NIBRAS_DASHBOARD_SHEET) || ss.insertSheet(NIBRAS_DASHBOARD_SHEET);
   const stats = calculateStats_();
 
-  // Only the Dashboard sheet is rebuilt. Events and Downloads are never cleared.
   dash.getCharts().forEach(function (chart) { dash.removeChart(chart); });
   dash.clear();
-
-  const summary = [
-    ['التثبيتات الفريدة (first_open)', stats.uniqueInstalls],
-    ['الأجهزة الفريدة التي استخدمت التطبيق', stats.uniqueDevices],
-    ['الأجهزة النشطة اليوم', stats.activeToday],
-    ['الأجهزة النشطة خلال آخر 7 أيام', stats.active7Days],
-    ['الأجهزة النشطة خلال آخر 30 يومًا', stats.active30Days],
-    ['تثبيتات جديدة خلال آخر 7 أيام', stats.installs7Days],
-    ['تثبيتات جديدة خلال آخر 30 يومًا', stats.installs30Days],
-    ['إجمالي مرات الفتح', stats.totalOpens],
-    ['إجمالي مرات الفتح الأول', stats.firstOpens],
-    ['إجمالي الأحداث المسجلة', stats.events],
-    ['تنزيلات ملفات APK من إصدارات GitHub', getLatestDownloadCount_()]
-  ];
-  dash.getRange(1, 1, 1, 2).setValues([['إحصائيات نبراس الحق | لوحة تحكم المسؤول', 'القيمة']]);
-  dash.getRange(2, 1, summary.length, 2).setValues(summary);
-  dash.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#173b35').setFontColor('#ffffff').setFontSize(13);
-  dash.getRange(2, 1, summary.length, 1).setFontWeight('bold');
-  dash.getRange(2, 2, summary.length, 1).setHorizontalAlignment('center').setNumberFormat('#,##0');
-
-  const dailyStart = 16;
-  dash.getRange(dailyStart, 1, 1, 5)
-    .setValues([['النشاط اليومي', 'إجمالي الأحداث', 'الأجهزة النشطة الفريدة', 'التثبيتات الجديدة', 'مرات فتح التطبيق']])
-    .setFontWeight('bold').setBackground('#dcebe6');
-  if (stats.dailyActivity.length) {
-    dash.getRange(dailyStart + 1, 1, stats.dailyActivity.length, 5).setValues(
-      stats.dailyActivity.map(function (x) { return [x.date, x.events, x.activeDevices, x.firstOpens, x.opens]; })
-    );
-    dash.getRange(dailyStart + 1, 1, stats.dailyActivity.length, 1).setNumberFormat('yyyy-mm-dd');
-  }
-
-  const weeklyStart = dailyStart;
-  dash.getRange(weeklyStart, 8, 1, 5)
-    .setValues([['النشاط الأسبوعي (بداية الأسبوع)', 'الأحداث', 'الأجهزة النشطة', 'التثبيتات الجديدة', 'مرات الفتح']])
-    .setFontWeight('bold').setBackground('#dcebe6');
-  if (stats.weeklyActivity.length) {
-    dash.getRange(weeklyStart + 1, 8, stats.weeklyActivity.length, 5).setValues(
-      stats.weeklyActivity.map(function (x) { return [x.weekStarting, x.events, x.activeDevices, x.firstOpens, x.opens]; })
-    );
-    dash.getRange(weeklyStart + 1, 8, stats.weeklyActivity.length, 1).setNumberFormat('yyyy-mm-dd');
-  }
-
-  const monthlyStart = dailyStart;
-  dash.getRange(monthlyStart, 15, 1, 5)
-    .setValues([['النشاط الشهري', 'الأحداث', 'الأجهزة النشطة', 'التثبيتات الجديدة', 'مرات الفتح']])
-    .setFontWeight('bold').setBackground('#dcebe6');
-  if (stats.monthlyActivity.length) {
-    dash.getRange(monthlyStart + 1, 15, stats.monthlyActivity.length, 5).setValues(
-      stats.monthlyActivity.map(function (x) { return [x.month, x.events, x.activeDevices, x.firstOpens, x.opens]; })
-    );
-  }
-
-  const versionStart = dailyStart + Math.max(stats.dailyActivity.length, stats.weeklyActivity.length, stats.monthlyActivity.length, 1) + 3;
-  dash.getRange(versionStart, 1, 1, 2).setValues([['إصدار التطبيق', 'عدد الأحداث']])
-    .setFontWeight('bold').setBackground('#dcebe6');
-  if (stats.versions.length) {
-    dash.getRange(versionStart + 1, 1, stats.versions.length, 2)
-      .setValues(stats.versions.map(function (x) { return [x.version, x.events]; }));
-  }
-
-  const chartStart = versionStart + Math.max(stats.versions.length, 1) + 3;
-  if (stats.dailyActivity.length) {
-    const dailyRange = dash.getRange(dailyStart, 1, stats.dailyActivity.length + 1, 3);
-    dash.insertChart(dash.newChart().setChartType(Charts.ChartType.LINE).addRange(dailyRange)
-      .setNumHeaders(1).setPosition(chartStart, 1, 0, 0)
-      .setOption('title', 'النشاط اليومي والأجهزة النشطة')
-      .setOption('legend', { position: 'bottom' }).build());
-  }
-  if (stats.monthlyActivity.length) {
-    const monthlyRange = dash.getRange(monthlyStart, 15, stats.monthlyActivity.length + 1, 3);
-    dash.insertChart(dash.newChart().setChartType(Charts.ChartType.COLUMN).addRange(monthlyRange)
-      .setNumHeaders(1).setPosition(chartStart, 9, 0, 0)
-      .setOption('title', 'نمو النشاط الشهري')
-      .setOption('legend', { position: 'bottom' }).build());
-  }
-
-  const deviceStart = chartStart + 20;
-  dash.getRange(deviceStart, 1, 1, 6)
-    .setValues([['معرّف التثبيت', 'آخر نشاط', 'آخر حدث', 'إصدار التطبيق', 'المنصة', 'Android SDK']])
-    .setFontWeight('bold').setBackground('#dcebe6');
-  if (stats.devices.length) {
-    dash.getRange(deviceStart + 1, 1, stats.devices.length, 6).setValues(
-      stats.devices.map(function (d) { return [d.installId, d.lastActivity, d.lastEvent, d.version, d.platform, d.sdk]; })
-    );
-    dash.getRange(deviceStart + 1, 2, stats.devices.length, 1).setNumberFormat('yyyy-mm-dd hh:mm:ss');
-  }
-
-  dash.setFrozenRows(1);
-  dash.autoResizeColumns(1, 20);
   dash.setRightToLeft(true);
+  dash.setFrozenRows(7);
+
+  dash.getRange(1, 1, 1, 12).merge()
+    .setValue('لوحة تحكم نبراس الحق')
+    .setBackground('#173B35')
+    .setFontColor('#FFFFFF')
+    .setFontSize(20).setFontWeight('bold')
+    .setHorizontalAlignment('right').setVerticalAlignment('middle');
+  dash.setRowHeight(1, 42);
+
+  dash.getRange(2, 1, 1, 12).merge()
+    .setValue('تحديث مباشر — إحصاءات التثبيت والاستخدام')
+    .setBackground('#EAF3F0').setFontColor('#173B35')
+    .setFontSize(11).setHorizontalAlignment('right');
+
+  const kpis = [
+    ['التثبيتات الفريدة', stats.uniqueInstalls],
+    ['الفتحات الكلية', stats.totalOpens],
+    ['نشط اليوم', stats.activeToday],
+    ['نشط آخر 7 أيام', stats.active7Days],
+    ['نشط آخر 30 يومًا', stats.active30Days],
+    ['تنزيلات APK', getLatestDownloadCount_()]
+  ];
+
+  kpis.forEach(function (kpi, i) {
+    const col = i * 2 + 1;
+    dash.getRange(4, col, 1, 2).merge()
+      .setValue(kpi[0])
+      .setBackground('#C9A95B')
+      .setFontColor('#173B35')
+      .setFontWeight('bold').setHorizontalAlignment('center');
+    dash.getRange(5, col, 1, 2).merge()
+      .setValue(kpi[1])
+      .setBackground('#F7F5EE')
+      .setFontColor('#173B35')
+      .setFontSize(18).setFontWeight('bold')
+      .setHorizontalAlignment('center').setNumberFormat('#,##0');
+  });
+
+  dash.getRange(7, 1, 1, 8)
+    .setValues([['جدول المثبتين الفرديين']])
+    .merge()
+    .setBackground('#173B35')
+    .setFontColor('#FFFFFF')
+    .setFontSize(13)
+    .setFontWeight('bold')
+    .setHorizontalAlignment('right');
+
+  const headers = ['معرّف التثبيت الفردي', 'تاريخ التثبيت', 'آخر نشاط', 'عدد مرات الفتح', 'آخر حدث', 'إصدار التطبيق', 'المنصة', 'Android SDK'];
+  dash.getRange(8, 1, 1, headers.length)
+    .setValues([headers])
+    .setBackground('#E4EFEA')
+    .setFontColor('#173B35')
+    .setFontWeight('bold')
+    .setHorizontalAlignment('center');
+
+  if (stats.devices.length) {
+    const eventSheet = getOrCreateEventsSheet_();
+    const rows = stats.devices.map(function (d) {
+      let firstActivity = d.firstActivity;
+      if (!firstActivity) {
+        const found = eventSheet.createTextFinder(d.installId).findAll();
+        for (let i = 0; i < found.length; i++) {
+          const row = found[i].getRow();
+          const eventName = eventSheet.getRange(row, 2).getValue();
+          if (eventName === 'first_open') {
+            firstActivity = eventSheet.getRange(row, 1).getValue();
+            break;
+          }
+        }
+      }
+      return [d.installId, firstActivity || '', d.lastActivity, d.openCount, d.lastEvent, d.version, d.platform, d.sdk];
+    });
+
+    dash.getRange(9, 1, rows.length, headers.length).setValues(rows);
+    dash.getRange(9, 2, rows.length, 2).setNumberFormat('yyyy-mm-dd hh:mm:ss');
+    dash.getRange(9, 4, rows.length, 1).setNumberFormat('#,##0');
+  } else {
+    dash.getRange(9, 1, 1, headers.length).merge()
+      .setValue('لا توجد بيانات تثبيت بعد')
+      .setFontColor('#777777')
+      .setHorizontalAlignment('center');
+  }
+
+  dash.setColumnWidth(1, 220);
+  for (let col = 2; col <= 8; col++) dash.setColumnWidth(col, 150);
+  for (let col = 9; col <= 12; col++) dash.setColumnWidth(col, 20);
+  dash.setRowHeight(7, 28);
+  dash.setRowHeight(8, 30);
+  dash.autoResizeRows(1, dash.getMaxRows());
   return 'تم تحديث لوحة تحكم نبراس الحق';
 }
 
