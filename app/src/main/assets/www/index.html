@@ -2331,6 +2331,7 @@ function fire(n){
   try{if('Notification' in window&&Notification.permission==='granted')new Notification('نبراس الحق — حان وقت صلاة '+n,{body:'حان وقت الأذان',tag:'nb-adhan-'+n,silent:true})}catch(e){}
 }
 function tick(){
+  if(window.PrayerAlarmBridge)return;
   if(!S.on)return;
   let r;try{r=prayerDisplay()}catch(e){return}
   if(!r)return;
