@@ -31,6 +31,7 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Material.Light.NoActionBar.Fullscreen" />
         <receiver android:name=".ReminderReceiver" android:exported="false" />
+        <receiver android:name=".UpdateCheckReceiver" android:exported="false" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

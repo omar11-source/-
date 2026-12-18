@@ -44,7 +44,9 @@ object ReminderScheduler {
         // Repeating reminders are re-armed by the receiver after delivery to tolerate Doze.
     }
     fun scheduleAll(context: Context) {
-        listOf(3001 to 8, 3002 to 11, 3003 to 14, 3004 to 17, 3005 to 20).forEach { (id, hour) ->
+        setDaily(context, 1001, 7, 0, "أذكار الصباح", "حان وقت أذكار الصباح")
+        setDaily(context, 1002, 17, 0, "أذكار المساء", "حان وقت أذكار المساء")
+        listOf(3001 to 8, 3002 to 11, 3003 to 14, 3004 to 17, 3005 to 20, 3006 to 22).forEach { (id, hour) ->
             setDaily(context, id, hour, 0, "الباقيات الصالحات", "تشغيل ذكر صوتي", true)
         }
         val prefs = context.getSharedPreferences("nibras_prayer_config", Context.MODE_PRIVATE)

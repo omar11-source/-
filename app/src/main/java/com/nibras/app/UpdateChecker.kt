@@ -1,9 +1,15 @@
 package com.nibras.app
 
 import android.app.AlertDialog
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.graphics.BitmapFactory
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -60,6 +66,7 @@ object UpdateChecker {
                 if (isNewer(appContext, tag)) {
                     val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                     if (prefs.getString(IGNORED_TAG, "") == tag) return@thread
+                    showUpdateNotification(appContext, release)
                     (context as? android.app.Activity)?.runOnUiThread {
                         showUpdateDialog(context, release)
                     }
@@ -70,6 +77,53 @@ object UpdateChecker {
             }
         }
     }
+
+    fun schedule(context: Context) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val pending = PendingIntent.getBroadcast(
+                context,
+                4001,
+                Intent(context, UpdateCheckReceiver::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            try {
+                alarmManager.setInexactRepeating(
+                    AlarmManager.RTC_WAKEUP,
+                    System.currentTimeMillis() + 6 * 60 * 60 * 1000L,
+                    AlarmManager.INTERVAL_DAY,
+                    pending
+                )
+            } catch (_: Exception) { }
+        }
+
+    private fun showUpdateNotification(context: Context, release: Release) {
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                manager.createNotificationChannel(
+                    NotificationChannel("nibras_updates", "تحديثات نبراس", NotificationManager.IMPORTANCE_HIGH)
+                )
+            }
+            val openUpdate = PendingIntent.getActivity(
+                context,
+                4002,
+                Intent(Intent.ACTION_VIEW, Uri.parse(release.downloadUrl)).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val notification = if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.app.Notification.Builder(context, "nibras_updates")
+            } else {
+                android.app.Notification.Builder(context)
+            }.setSmallIcon(R.mipmap.ic_launcher)
+            .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
+                .setContentTitle("تحديث نبراس متوفر")
+                .setContentText("${release.tag} — اضغط لتنزيل التحديث")
+                .setContentIntent(openUpdate)
+                .setAutoCancel(true)
+                .build()
+            try { manager.notify(4003, notification) } catch (_: SecurityException) { }
+        }
 
     private fun isNewer(context: Context, latestTag: String): Boolean {
         val currentVersion = try {
@@ -87,6 +141,7 @@ object UpdateChecker {
             val currentPart = current.getOrElse(i) { 0 }
             if (latestPart != currentPart) return latestPart > currentPart
         }
+        if (latest.isNotEmpty() && current.isNotEmpty()) return false
 
         val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
         val latestCode = latestTag.replace(Regex("[^0-9]"), "").toIntOrNull()

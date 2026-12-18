@@ -9,9 +9,25 @@ This Android Studio project packages the supplied `Nibras al Haqq.html` page ins
 
 You can also open this folder in Android Studio and build `app`.
 
+## Unified download page
+The deployment includes `download.html` with separate Android and iPhone options:
+- Android: download the APK release asset.
+- iPhone/iPad: open the PWA and add it to the Home Screen.
+
+## iPhone PWA
+- Open `https://omar11-source.github.io/-/` in Safari.
+- Tap Share, then Add to Home Screen.
+- The PWA works offline after its service worker caches the app.
+- iPhone notifications require iOS 16.4 or newer and permission inside the installed PWA. iOS limits background alarms and notifications compared with Android; exact independent alarm scheduling is not guaranteed when Safari or the PWA is fully closed.
+
 ## Fixed reminder defaults
-- Athkar audio "الباقيات الصالحات": 08:00, 11:00, 14:00, 17:00, and 20:00.
+- Morning adhkar: 07:00.
+- Evening adhkar: 17:00.
+- Friday reminder: read Surah Al-Kahf and follow the Sunnah of Friday at 09:00.
+- Athkar audio "الباقيات الصالحات": 08:00, 11:00, 14:00, 17:00, 20:00, and 22:00.
 - Adhan: a separate exact Android alarm is scheduled for Fajr, Dhuhr, Asr, Maghrib, and Isha. It opens a full-screen Adhan screen and plays the Adhan while the app is closed or in the background.
+- Automatic updates: the app checks GitHub Releases at startup and daily, and sends a notification when a newer APK is available.
+- Google Sheets analytics: the app sends installation/open events to the configured receiver, with no name or location data.
 - Friday reminder: 09:00.
 - Prayer reminders: the app reads the prayer times calculated by the supplied HTML page when it is open and schedules the remaining prayers for that day.
 

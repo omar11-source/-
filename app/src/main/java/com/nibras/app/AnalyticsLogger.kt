@@ -35,9 +35,9 @@ object AnalyticsLogger {
         val endpoint = AnalyticsConfig.GOOGLE_SHEETS_WEB_APP_URL
         if (!endpoint.startsWith("https://script.google.com/")) return
         val appVersion = try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.2"
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.8"
         } catch (_: Exception) {
-            "1.2"
+            "1.8"
         }
         val payload = JSONObject().apply {
             put("event", event)

@@ -10,6 +10,7 @@ import android.content.Intent
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.IBinder
+import android.graphics.BitmapFactory
 
 class AdhanAudioService : Service() {
     private var player: MediaPlayer? = null
@@ -36,7 +37,8 @@ class AdhanAudioService : Service() {
             Notification.Builder(this, "nibras_adhan_audio")
         } else {
             Notification.Builder(this)
-        }.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+        }.setSmallIcon(R.mipmap.ic_launcher)
+            .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             .setContentTitle("الأذان")
             .setContentText("جاري تشغيل الأذان")
             .setContentIntent(openApp)

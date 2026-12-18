@@ -6,6 +6,9 @@ import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class AdhanActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,6 +23,8 @@ class AdhanActivity : Activity() {
         val prayerName = intent.getStringExtra("prayerName") ?: "الصلاة"
         findViewById<TextView>(R.id.adhanPrayerName).text = "حان وقت صلاة $prayerName"
         findViewById<TextView>(R.id.adhanTitle).text = if (prayerName == "الفجر") "أذان الفجر" else "الأذان"
+        findViewById<TextView>(R.id.adhanTime).text =
+            "الساعة " + SimpleDateFormat("hh:mm a", Locale("ar")).format(Date())
         findViewById<Button>(R.id.adhanStop).setOnClickListener {
             stopService(Intent(this, AdhanAudioService::class.java))
             finish()
