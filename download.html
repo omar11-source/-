@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>تحميل نبراس الحق</title>
+  <meta name="theme-color" content="#102d28">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+    :root{--green:#102d28;--green2:#1d5b4b;--gold:#c9a95b;--cream:#fffaf0;--ink:#172b27}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:Tahoma,"Segoe UI",sans-serif;background:radial-gradient(circle at top,#1d5b4b 0,#102d28 55%,#071711 100%);color:white;display:grid;place-items:center;padding:24px}
+    .card{width:min(540px,100%);background:rgba(255,255,255,.96);color:var(--ink);border:1px solid #dacb9d;border-radius:28px;padding:26px 22px;text-align:center;box-shadow:0 24px 60px #0005}
+    .logo{width:92px;height:92px;border-radius:24px;box-shadow:0 10px 24px #102d2840;margin:2px auto 14px;object-fit:cover}
+    h1{margin:0;color:var(--green);font-size:28px}
+    .sub{margin:8px 0 22px;color:#66756e;line-height:1.8}
+    .platform{display:grid;gap:12px}
+    a.button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;text-decoration:none;border-radius:16px;font-size:18px;font-weight:700}
+    .android{background:var(--green2);color:white;border:1px solid #123c33}
+    .iphone{background:var(--cream);color:var(--green);border:1px solid var(--gold)}
+    .note{margin:18px 0 0;padding:12px 14px;border-radius:14px;background:#eef3ef;color:#52645c;font-size:13px;line-height:1.9}
+    .steps{margin:8px 0 0;text-align:right;line-height:2}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="apple-touch-icon.png" alt="نبراس الحق">
+    <h1>تحميل نبراس الحق</h1>
+    <p class="sub">اختر نظام هاتفك لتنزيل التطبيق أو تثبيته مباشرة.</p>
+    <div class="platform">
+      <a class="button android" href="./nibras.apk" download="نبراس-1.7.apk">📥 تنزيل للاندرويد</a>
+      <a class="button iphone" href="./index.html">📱 فتح نسخة iPhone وتثبيتها</a>
+    </div>
+    <div class="note">
+      <b>لمستخدمي iPhone وiPad:</b>
+      <div class="steps">افتح الرابط في <b>Safari</b>، اضغط زر المشاركة، ثم اختر <b>إضافة إلى الشاشة الرئيسية</b>.</div>
+    </div>
+  </main>
+</body>
+</html>
