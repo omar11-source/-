@@ -1922,6 +1922,8 @@ const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}
 try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);const ok=document.execCommand('copy');x.remove();return ok}catch(e){return false}};
 const b=document.createElement('button');b.type='button';b.className='btn primary nbshare';b.textContent='شارك التطبيق';
 b.onclick=async()=>{
+/* 1) داخل تطبيق الأندرويد: مشاركة ملف الـAPK المبني المستخدم حاليًا */
+try{if(window.NibrasAndroid){window.NibrasAndroid.shareApk(MSG);return}}catch(e){}
 /* 1) داخل تطبيق الأندرويد: مشاركة ملف الـAPK عبر الإضافة الأصلية ShareApk */
 try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){await C.registerPlugin('ShareApk').share({title:'نبراس',text:MSG});return}}catch(e){if(!(e&&/cancel/i.test(String(e.message||e))))say('تعذّرت مشاركة ملف التطبيق')}
 /* 2) خارج التطبيق: مشاركة رابط الـAPK إن وُجد، وإلا نص التعريف */
@@ -2330,8 +2332,7 @@ function fire(n){
   try{toast('حان وقت صلاة '+n)}catch(e){}
   try{if('Notification' in window&&Notification.permission==='granted')new Notification('نبراس الحق — حان وقت صلاة '+n,{body:'حان وقت الأذان',tag:'nb-adhan-'+n,silent:true})}catch(e){}
 }
-function tick(){
-  if(window.PrayerAlarmBridge)return;
+function tick(){if(window.NibrasBridge)return;
   if(!S.on)return;
   let r;try{r=prayerDisplay()}catch(e){return}
   if(!r)return;

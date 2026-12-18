@@ -10,21 +10,23 @@ This Android Studio project packages the supplied `Nibras al Haqq.html` page ins
 You can also open this folder in Android Studio and build `app`.
 
 ## Fixed reminder defaults
-- Morning adhkar: 07:00.
-- Evening adhkar: 17:00.
-- Dhikr voice reminder: every 3 hours.
+- Athkar audio "الباقيات الصالحات": 08:00, 11:00, 14:00, 17:00, and 20:00.
+- Adhan: a separate exact Android alarm is scheduled for Fajr, Dhuhr, Asr, Maghrib, and Isha. It opens a full-screen Adhan screen and plays the Adhan while the app is closed or in the background.
 - Friday reminder: 09:00.
 - Prayer reminders: the app reads the prayer times calculated by the supplied HTML page when it is open and schedules the remaining prayers for that day.
 
 ## Important Android limitations
+- The in-app About screen shares the installed APK file through Android's native share sheet.
+- The app checks GitHub Releases at startup and shows an update dialog when a newer APK is available. Updating requires opening the release download because Android blocks silent APK installation outside Play Store.
+- On first launch, the app requests notification and location permissions together, then guides the user to exact-alarm and full-screen-intent settings when Android requires separate approvals.
 - Allow notifications when Android asks. Some manufacturers' battery controls may delay background alarms.
-- Android may restrict exact alarms or background text-to-speech depending on OS version and device settings.
+- Athkar audio uses an Android foreground media service; if the device closes the app or restricts battery usage, allow the app to run in the background and grant exact-alarm permission.
 - Prayer notifications are scheduled from the existing page's calculation when the app is opened; this starter project does not independently refresh location or recalculate prayer times all day in the background.
 - A full-screen prayer takeover is not enabled because Android restricts full-screen intents and requires additional user-granted eligibility/permissions.
 - A debug APK is for testing. A Play Store release needs a separately configured signing key and release build.
 
 ## Google Sheets statistics (GitHub distribution)
-The project includes optional privacy-conscious usage counters and a Google Apps Script receiver in `google-sheets/`.
+The previous Google Sheets endpoint has been removed. The project is ready to connect to a new privacy-conscious Google Sheets receiver.
 
 1. Follow `google-sheets/README-SETUP.txt` to create the Sheet and deploy the Apps Script Web App.
 2. Paste the Web App `/exec` URL into `app/src/main/java/com/nibras/app/AnalyticsConfig.kt`.
