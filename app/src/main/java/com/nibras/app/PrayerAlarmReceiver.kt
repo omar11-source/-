@@ -18,7 +18,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(
                 NotificationChannel("nibras_prayer", "مواقيت الصلاة", NotificationManager.IMPORTANCE_HIGH))
             val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, "nibras_prayer") else Notification.Builder(context)
-            val notification = builder.setSmallIcon(android.R.drawable.ic_dialog_info)
+            val notification = builder.withNibrasIcon(context)
                 .setContentTitle("نبراس الحق").setContentText("حان وقت صلاة " + name).setAutoCancel(true).build()
             try { manager.notify(4000 + name.hashCode().and(0x0fff), notification) } catch (_: SecurityException) { }
         }

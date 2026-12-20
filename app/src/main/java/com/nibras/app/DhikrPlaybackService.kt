@@ -26,7 +26,7 @@ class DhikrPlaybackService : Service() {
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "nibras_dhikr_audio") else Notification.Builder(this)
         val stop = PendingIntent.getService(this, 2, Intent(this, DhikrPlaybackService::class.java).setAction("STOP"),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        startForeground(6002, builder.setSmallIcon(android.R.drawable.ic_media_play)
+        startForeground(6002, builder.withNibrasIcon(this)
             .setContentTitle("الباقيات الصالحات").setContentText(intent?.getStringExtra("title") ?: "تذكير بالأذكار")
             .setOngoing(true).addAction(android.R.drawable.ic_media_pause, "إيقاف الصوت", stop).build())
         player?.release()

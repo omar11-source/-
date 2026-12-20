@@ -16,7 +16,7 @@ class ReminderReceiver : BroadcastReceiver() {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel("nibras_reminders", "تذكيرات نبراس", NotificationManager.IMPORTANCE_HIGH))
         val builder = if (Build.VERSION.SDK_INT >= 26) android.app.Notification.Builder(context, "nibras_reminders") else android.app.Notification.Builder(context)
-        val notification = builder.setSmallIcon(android.R.drawable.ic_dialog_info)
+        val notification = builder.withNibrasIcon(context)
             .setContentTitle(title).setContentText(body).setAutoCancel(true).build()
         try { manager.notify(id, notification) } catch (_: SecurityException) { }
         if (id == 1003) {
