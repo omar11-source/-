@@ -8,14 +8,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         run: gradle assembleDebug
@@ -24,18 +19,3 @@ jobs:
         with:
           name: Nibras-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish v2.0.22 release
-        if: github.event_name == 'push' && github.event.head_commit.message == 'Publish Nibras APK v2.0.22'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          printf '%s\n' \
-            'تحسين إعداد التطبيق عند أول تشغيل على أندرويد.' \
-            '- تنظيم طلب أذونات الإشعارات وملء الشاشة والمنبّه الدقيق.' \
-            '- طلب إذن الموقع بعد ذلك وتحديث موقع الصلاة تلقائيًا عند السماح.' \
-            '- عدم إظهار نافذة إشعارات الويب داخل تطبيق أندرويد.' \
-            > /tmp/nibras-release-notes.md
-          gh release create v2.0.22 app/build/outputs/apk/debug/app-debug.apk \
-            --title 'نبراس الحق v2.0.22' \
-            --latest \
-            --notes-file /tmp/nibras-release-notes.md
