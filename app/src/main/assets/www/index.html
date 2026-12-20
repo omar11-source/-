@@ -986,6 +986,19 @@ body.focus #barsHandle{
 <section id="quran" class="section"><div class="tafsir-notice" role="note" aria-label="تنبيه التفسير"><span class="tafsir-notice-icon">۞</span><strong>تنبيه</strong><span>اضغط على رقم الآية لعرض تفسيرها</span></div><div class="quran-layout">
 <aside class="card quran-sidebar" id="quranIndex"><div class="quran-sidebar-head"><button class="btn" id="indexClose">✕ إغلاق</button><h3 style="margin:0">الفهرس</h3><small class="muted">١١٤ سورة و٣٠ جزءًا</small><div class="indextabs"><button type="button" class="btn primary" id="tabSurahs" aria-pressed="true">السور</button><button type="button" class="btn" id="tabJuz" aria-pressed="false">الأجزاء</button></div><div class="toolbar"><input id="surahSearch" placeholder="ابحث عن اسم السورة أو رقمها…"></div></div><div class="surahlist" id="surahList"></div><div class="surahlist hidden" id="juzList"></div></aside>
 <div class="quran-content"><div class="card"><div class="quran-translation-source" role="note">يظهر التفسير الميسر منفصلًا عن نص القرآن الكريم.</div><div class="readerhead"><div><h3 style="margin:0">الكريم المصحف</h3><small class="muted">اختر سورة من الفهرس أو اسحب الصفحة للتنقل</small><small class="muted kbhint">لوحة المفاتيح: ← الصفحة التالية · → الصفحة السابقة · ↑ ↓ التمرير للأعلى والأسفل</small></div><div class="actions"><button class="btn" id="indexBtn" aria-controls="quranIndex" aria-expanded="false">☰ الفهرس</button><button class="btn" id="tajweedBtn">تلوين التجويد المبسّط: مطفأ</button><button class="btn" id="qMinus" aria-label="تصغير الخط">أ−</button><button class="btn" id="qPlus" aria-label="تكبير الخط">أ+</button><button class="btn" id="focusBtn">وضع القراءة</button></div></div><div class="toolbar" style="margin-top:15px"><select id="surahSelect" aria-label="اختر السورة" style="flex:1"></select><button class="btn" id="bookmarkCurrent">☆ حفظ موضع</button></div><div class="tjlegend hidden" id="tajweedLegend"><div><span class="k tj-madd">آ</span> المد بعلامة المد</div><div><span class="k tj-maddt">ـٰ</span> المد الطبيعي بالألف الصغيرة</div><div><span class="k tj-ghunna">نّ</span> الغنة: النون أو الميم المشددة</div><div><span class="k tj-qalqala">قْ</span> القلقلة: حروف ق ط ب ج د الساكنة</div><div><span class="k tj-iqlab">نۢ</span> الإقلاب: الميم الصغيرة قبل حرف ب</div><p>يعتمد التلوين المبسط على علامات المصحف، ولا يشمل الإخفاء والإدغام وتفاصيل أحكام المد، ولا يغني عن التعلم على يد معلم التجويد.</p></div></div>
+<div class="card coach-card" id="readingCoach">
+  <h3><span>التلاوة الصوتية</span><small class="muted">القارئ محمود خليل الحصري</small></h3>
+  <div class="coach-controls">
+    <label>سورة<select id="coachSurah" aria-label="السورة للتدريب"></select></label>
+    <label>البداية آية<input id="coachAyahStart" type="number" min="1" value="1" inputmode="numeric"></label>
+    <label>النهاية آية<input id="coachAyahEnd" type="number" min="1" value="1" inputmode="numeric"></label>
+    <label>تكرار آية<select id="coachRepeat" aria-label="تكرار كل آية"><option value="1">دون تكرار</option><option value="2">تكرار مرتين</option><option value="3">تكرار ثلاث مرات</option><option value="5">تكرار خمس مرات</option></select></label>
+    <label>السرعة<select id="coachSpeed" aria-label="سرعة التشغيل"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+  </div>
+  <div class="coach-actions"><button class="btn primary" id="coachPlay" type="button">▶ تشغيل</button><button class="btn" id="coachPause" type="button">Ⅱ إيقاف مؤقت</button><button class="btn" id="coachStop" type="button">■ إيقاف</button></div>
+  <div class="coach-status" id="coachStatus" data-state="idle" role="status" aria-live="polite">اختر الآيات واضغط تشغيل.</div>
+  <div class="coach-progress" aria-hidden="true"><i id="coachProgress"></i></div>
+</div>
 <div class="card" id="pageCard"><div class="pageview" id="pageReader"></div><div class="pagebar"><div class="pagerow"><button class="btn" id="prevPage">→ السابقة</button><label class="pagecount">صفحة <input id="pageNum" type="number" inputmode="numeric" min="1" max="604" value="1" class="field"> من ٦٠٤</label><button class="btn" id="nextPage">التالية ←</button></div><div class="dock"><button type="button" data-for="indexBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>الفهرس</button><button type="button" data-for="bookmarkCurrent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>حفظ</button><button type="button" data-for="tajweedBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>التجويد</button><button type="button" data-for="qMinus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l6-14 6 14M6.5 14h7M17 8h5"/></svg>تصغير</button><button type="button" data-for="qPlus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19l6-14 6 14M4.5 14h7M16 8h6M19 5v6"/></svg>تكبير</button><button type="button" data-for="focusBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>قراءة</button></div></div><button class="btn primary" id="markPageRead">أنهيت قراءة هذه الصفحة</button></div></div>
 </div></section>
 <section id="prayer" class="section"><div class="grid"><div class="card span-12"><h3>مواقيت الصلاة</h3><div class="notice" id="locationNotice">غزة هي الموقع الافتراضي فقط، وقد يختلف عن موقعك الفعلي. افتح «الموقع وطريقة الحساب» وحدد موقعك أو أدخل الإحداثيات يدويًا.</div><div class="prayergrid" id="prayerCards"></div></div><div class="card span-12" id="adhanCard"><h3>الأذان دون إنترنت</h3>
@@ -1680,6 +1693,186 @@ function toggleQuranPronunciation(){
  if(b){b.textContent=window.RU_PRONUNCIATION_ENABLED?"تقسيم الآية: مفعّل":"تقسيم الآية: متوقف";b.classList.toggle("primary",window.RU_PRONUNCIATION_ENABLED)}
 })();
 
+/* معلم القراءة: تشغيل حقيقي آية بآية من تسجيلات CDN عامة، من دون تحويل نص إلى صوت */
+(()=> {
+ const coach = $("readingCoach");
+ if (!coach) return;
+ const surahSelect = $("coachSurah");
+ const startInput = $("coachAyahStart");
+ const endInput = $("coachAyahEnd");
+ const readerIdentifier = "ar.husary";
+ const readerName = "محمود خليل الحصري";
+ const repeatSelect = $("coachRepeat");
+ const speedSelect = $("coachSpeed");
+ const status = $("coachStatus");
+ const progress = $("coachProgress");
+ const playButton = $("coachPlay");
+ const pauseButton = $("coachPause");
+ const stopButton = $("coachStop");
+ const audio = new Audio();
+ let running = false;
+ let fallbackAttempt = false;
+ let surah = +(state.coachSurah || 1);
+ let ayah = +(state.coachAyah || 1);
+ let endAyah = +(state.coachEnd || surahCounts[surah-1]);
+ let repeatIndex = 0;
+ surahSelect.innerHTML = NAMES.map((name,index)=>`<option value="${index+1}">${index+1}. ${name}</option>`).join("");
+ surahSelect.value = surah;
+ startInput.value = ayah;
+ endInput.value = endAyah;
+ if (repeatSelect) repeatSelect.value = String(state.coachRepeat || 1);
+ if (speedSelect) speedSelect.value = String(state.coachSpeed || 1);
+
+ function setStatus(text, mode) {
+  status.textContent = text;
+  status.dataset.state = mode || "idle";
+ }
+ function saveCoach() {
+  state.coachSurah = surah;
+  state.coachAyah = ayah;
+  state.coachEnd = endAyah;
+  state.coachReader = readerIdentifier;
+  state.coachRepeat = +repeatSelect.value;
+  state.coachSpeed = +speedSelect.value;
+  save();
+ }
+ function clearHighlight() {
+  document.querySelectorAll(".quran-ayah-unit.coach-active").forEach(el=>el.classList.remove("coach-active"));
+  document.querySelectorAll(".ayah-mk.coach-active").forEach(el=>el.classList.remove("coach-active"));
+ }
+ function highlightAyah() {
+  clearHighlight();
+  const unit = document.querySelector(`.quran-ayah-unit[data-surah="${surah}"][data-ayah="${ayah}"]`);
+  if (unit) {
+   unit.classList.add("coach-active");
+   unit.querySelector(".ayah-mk")?.classList.add("coach-active");
+   unit.scrollIntoView({block:"center",behavior:"smooth"});
+  }
+ }
+ function globalAyahNumber(s,a) {
+  return firstIndex(s) + a;
+ }
+ function audioUrl(quality) {
+  const reader = readerIdentifier;
+  const globalNumber = globalAyahNumber(surah,ayah);
+  return `https://cdn.islamic.network/quran/audio/${quality}/${reader}/${globalNumber}.mp3`;
+ }
+ function updateProgress() {
+  const total = Math.max(1,endAyah-surahStart()+1);
+  const complete = ayah-surahStart();
+  progress.style.width = `${Math.round((complete/total)*100)}%`;
+ }
+ function surahStart() {
+  return Math.max(1,+(startInput.value)||1);
+ }
+ function setSurahRange() {
+  surah = +surahSelect.value;
+  const count = surahCounts[surah-1];
+  startInput.max = count;
+  endInput.max = count;
+  if (+startInput.value < 1 || +startInput.value > count) startInput.value = 1;
+  if (+endInput.value < 1 || +endInput.value > count) endInput.value = count;
+  if (+endInput.value < +startInput.value) endInput.value = startInput.value;
+ }
+ function stopPlayback(message) {
+  running = false;
+  audio.pause();
+  audio.removeAttribute("src");
+  audio.load();
+  clearHighlight();
+  progress.style.width = "0";
+  setStatus(message || "توقفت التلاوة.", "idle");
+  pauseButton.textContent = "Ⅱ إيقاف مؤقت";
+ }
+ function loadAndPlay() {
+  if (!running) return;
+  const count = surahCounts[surah-1];
+  ayah = Math.min(count,Math.max(1,ayah));
+  endAyah = Math.min(count,Math.max(ayah,endAyah));
+  saveCoach();
+  const page = pageForAyahIndex(firstIndex(surah)+ayah-1);
+  if (+$("pageNum").value !== page) showPage(page);
+  highlightAyah();
+  fallbackAttempt = false;
+  audio.src = audioUrl(128);
+  audio.playbackRate = +speedSelect.value;
+  audio.load();
+  setStatus(`جارٍ تحميل الآية ${surah}:${ayah} — ${readerName}`, "loading");
+  updateProgress();
+  const playRequest = audio.play();
+  if (playRequest && playRequest.catch) {
+   playRequest.catch(()=>setStatus("تعذر تشغيل التسجيل. تحقق من السماح بالصوت أو الاتصال.", "error"));
+  }
+ }
+ function advanceAyah() {
+  if (!running) return;
+  if (repeatIndex + 1 < +repeatSelect.value) {
+   repeatIndex++;
+   loadAndPlay();
+   return;
+  }
+  repeatIndex = 0;
+  if (ayah < endAyah) {
+   ayah++;
+   loadAndPlay();
+   return;
+  }
+  progress.style.width = "100%";
+  stopPlayback(`اكتملت التلاوة: ${surah}:${surahStart()}–${endAyah}.`);
+  setStatus(`اكتملت التلاوة: سورة ${NAMES[surah-1]}, الآيات ${surahStart()}–${endAyah}.`, "idle");
+ }
+
+ surahSelect.onchange = ()=>{setSurahRange();ayah=+startInput.value||1;endAyah=+endInput.value||ayah;saveCoach()};
+ startInput.onchange = ()=>{startInput.value=Math.max(1,Math.min(surahCounts[surah-1],+startInput.value||1));if(+endInput.value<+startInput.value)endInput.value=startInput.value;ayah=+startInput.value;endAyah=+endInput.value;saveCoach()};
+ endInput.onchange = ()=>{endInput.value=Math.max(+startInput.value,Math.min(surahCounts[surah-1],+endInput.value||+startInput.value));endAyah=+endInput.value;saveCoach()};
+ speedSelect.onchange = ()=>{audio.playbackRate=+speedSelect.value;saveCoach()};
+ repeatSelect.onchange = saveCoach;
+ audio.addEventListener("loadstart",()=>{if(running)setStatus(`جارٍ تحميل الآية ${surah}:${ayah}…`, "loading")});
+ audio.addEventListener("playing",()=>{if(running)setStatus(`القارئ: ${readerName} — الآية ${surah}:${ayah}, تكرار ${repeatIndex+1}/${+repeatSelect.value}`, "playing")});
+ audio.addEventListener("waiting",()=>{if(running)setStatus("جارٍ تحميل التسجيل…", "loading")});
+ audio.addEventListener("ended",advanceAyah);
+ audio.addEventListener("error",()=>{
+  if (!running) return;
+  if (!fallbackAttempt) {
+   fallbackAttempt=true;
+   audio.src=audioUrl(64);
+   audio.load();
+   audio.play().catch(()=>setStatus("التسجيل غير متاح. تحقق من اتصال الإنترنت.", "error"));
+  } else {
+   running=false;
+   clearHighlight();
+   progress.style.width="0";
+   setStatus("تعذر تحميل التسجيل. يبقى نص القرآن وأدوات القراءة متاحين.", "error");
+  }
+ });
+
+ playButton.onclick = ()=>{
+  if (audio.paused && running) {
+   audio.play().catch(()=>setStatus("تعذر استئناف التسجيل.", "error"));
+   return;
+  }
+  surah=+surahSelect.value;
+  ayah=+startInput.value||1;
+  endAyah=+endInput.value||ayah;
+  if (endAyah<ayah) endAyah=ayah;
+  repeatIndex=0;
+  running=true;
+  loadAndPlay();
+ };
+ pauseButton.onclick = ()=>{
+  if (!running) return;
+  if (audio.paused) {
+   audio.play().catch(()=>setStatus("تعذر استئناف التسجيل.", "error"));
+  } else {
+   audio.pause();
+   setStatus(`توقف عند الآية ${surah}:${ayah}.`, "idle");
+   pauseButton.textContent="▶ متابعة";
+  }
+ };
+ audio.addEventListener("play",()=>{pauseButton.textContent="Ⅱ إيقاف مؤقت"});
+ stopButton.onclick = ()=>stopPlayback();
+ setSurahRange();
+})();
 setTimeout(function(){const about=document.getElementById("aboutBox");if(about&&!about.querySelector("[data-translation-source]"))about.insertAdjacentHTML("beforeend",'<h3 data-translation-source="1">التفسير الميسر للقرآن</h3><p>يُعرض التفسير الميسر بجانب الآيات (Quran.com, resource 45). يظهر التفسير منفصلًا عن نص الآية ويمكن تشغيله بزر «التفسير: مفعّل» في قسم «القرآن الكريم».</p>')},300);
 
 /* أيقونات الشريط السفلي تشغّل نفس الأزرار الأصلية */
