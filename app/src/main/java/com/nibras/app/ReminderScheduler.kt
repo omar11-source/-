@@ -28,7 +28,13 @@ object ReminderScheduler {
     fun scheduleAll(context: Context) {
         setDaily(context, 1001, 7, 0, "أذكار الصباح", "حان وقت أذكار الصباح", "أذكار الصباح")
         setDaily(context, 1002, 17, 0, "أذكار المساء", "حان وقت أذكار المساء", "أذكار المساء")
-        setDaily(context, 1005, 22, 0, "أذكار النوم", "حان وقت أذكار النوم", "أذكار النوم")
+        // Remove the bedtime alarm introduced in the previous release.
+        val oldSleep = PendingIntent.getBroadcast(context, 1005, Intent(context, ReminderReceiver::class.java),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+        if (oldSleep != null) {
+            (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(oldSleep)
+            oldSleep.cancel()
+        }
         val now = Calendar.getInstance()
         val next = Calendar.getInstance().apply { set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0); val h = ((now.get(Calendar.HOUR_OF_DAY) / 3) + 1) * 3; if (h >= 24) { add(Calendar.DAY_OF_YEAR, 1); set(Calendar.HOUR_OF_DAY, h % 24) } else set(Calendar.HOUR_OF_DAY, h) }
         set(context, next.timeInMillis, 3 * 60 * 60 * 1000L, 1003, "ذكر الله", "سبحان الله، الحمد لله، أستغفر الله العظيم وأتوب إليه، اللهم صل وسلم على سيدنا محمد", "سبحان الله. الحمد لله. أستغفر الله العظيم وأتوب إليه. اللهم صل وسلم على سيدنا محمد")

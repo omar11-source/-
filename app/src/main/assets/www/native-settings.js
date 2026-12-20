@@ -76,8 +76,8 @@ for (const render of [window.renderHome, window.renderPrayer, window.renderCheck
   const card = document.createElement('div');
   card.className = 'card span-12';
   card.innerHTML = '<h3>التذكير الصوتي للأذكار</h3>' +
-    '<p class="muted">صوت الباقيات الصالحات لأذكار الصباح والمساء والنوم.</p>' +
-    '<p>الصباح 7:00 ص · المساء 5:00 م · النوم 10:00 م</p>' +
+    '<p class="muted">صوت الباقيات الصالحات للتذكير العام بذكر الله.</p>' +
+    '<p>تذكير كل 3 ساعات حسب توقيت الجهاز</p>' +
     '<div class="actions"><button type="button" class="btn" id="dhikrAudioToggle"></button>' +
     '<button type="button" class="btn" id="dhikrAudioTest">تجربة الصوت</button></div>' +
     '<p class="muted" id="dhikrAudioNote" role="status"></p>';
@@ -112,7 +112,7 @@ for (const render of [window.renderHome, window.renderPrayer, window.renderCheck
   };
   audio.addEventListener('ended', () => { test.textContent = 'تجربة الصوت'; });
   if (!native) {
-    const times = [[7,0],[17,0],[22,0]];
+    const times = Array.from({length:8}, (_, i) => [i * 3, 0]);
     function check() {
       if (!enabled || document.hidden) return;
       const d = new Date();
