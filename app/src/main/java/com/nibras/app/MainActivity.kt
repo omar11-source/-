@@ -24,9 +24,6 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         ReminderScheduler.scheduleAll(this)
         AnalyticsLogger.recordAppLaunch(this)
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 71)
-        }
 
         // يحمّل ملفات assets من عنوان https بدل file:// حتى يسمح المتصفح بتحديد الموقع
         val assetLoader = WebViewAssetLoader.Builder()
@@ -65,18 +62,28 @@ class MainActivity : Activity() {
                 return assetLoader.shouldInterceptRequest(request.url)
             }
 
-            override fun onPageFinished(view: WebView, url: String) {
-                // Read the existing page's calculated prayer times without editing its HTML source.
-                view.evaluateJavascript("(function(){try{if(typeof prayerDisplay==='function' && window.NibrasBridge){var r=prayerDisplay();window.NibrasBridge.prayerTimes(JSON.stringify(r));}}catch(e){}})();", null)
-            }
         }
-        web.addJavascriptInterface(PrayerBridge(this), "NibrasBridge")
+        web.addJavascriptInterface(NibrasBridge(this), "NibrasBridge")
+        web.addJavascriptInterface(NibrasAndroid(this), "NibrasAndroid")
         setContentView(web)
         web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
     }
 
+    fun notifyPermissionResult(granted: Boolean) {
+        if (::web.isInitialized) web.evaluateJavascript("window.onNibrasNotificationPermission && window.onNibrasNotificationPermission($granted)", null)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        PrayerAlarmScheduler.restore(this)
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 71 && ::web.isInitialized) {
+            val granted = Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            notifyPermissionResult(granted)
+        }
         if (requestCode == 1001) {
             val granted = grantResults.isNotEmpty() && grantResults.any { it == PackageManager.PERMISSION_GRANTED }
             geoCallback?.invoke(geoOrigin, granted, false)
@@ -90,9 +97,3 @@ class MainActivity : Activity() {
     }
 }
 
-class PrayerBridge(private val activity: Activity) {
-    @JavascriptInterface fun prayerTimes(json: String) {
-        // Prayer-time calculation remains the calculation already embedded in the supplied HTML.
-        ReminderScheduler.schedulePrayerTimes(activity, json)
-    }
-}
