@@ -2402,7 +2402,7 @@ for(const [host,cls] of [[document.getElementById('moreSheet'),''],[document.que
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(ios){
    const desc=document.getElementById('permissionDescription');
-   if(desc)desc.textContent='Разрешите уведомления التطبيق. على iPhone قد تُقيد التنبيهات الدقيقة والتشغيل الصوتي في الخلفية Safari/iOS وقد لا تعمل دائمًا عند قفل الشاشة أو إغلاق التطبيق.';
+   if(desc)desc.textContent='على iPhone قد تُقيد التنبيهات الدقيقة والتشغيل الصوتي في الخلفية Safari/iOS وقد لا تعمل دائمًا عند قفل الشاشة أو إغلاق التطبيق.';
   }
   document.getElementById('permissionClose').onclick=()=>permission.close();
   document.getElementById('permissionLater').onclick=()=>{try{localStorage.setItem('nibras_permission_prompted','1')}catch(e){}permission.close()};
@@ -2436,7 +2436,7 @@ for(const [host,cls] of [[document.getElementById('moreSheet'),''],[document.que
     status.textContent='إشعارات المتصفح غير متاحة. من أجل Android استخدم أذونات التطبيق في الإعدادات.';
    }
   };
-  if(window.NibrasAndroid||('Notification'in window&&Notification.permission==='default')){
+  if(!window.NibrasAndroid&&('Notification'in window&&Notification.permission==='default')){
    let prompted=false;try{prompted=localStorage.getItem('nibras_permission_prompted')==='1'}catch(e){}
    if(!prompted)setTimeout(()=>{if(!permission.open)permission.showModal()},1200);
   }
@@ -3236,4 +3236,10 @@ function showNativeReminder(kind,title,body){
 }
 @media(max-width:360px){#prayer .prayer-calculation-fields{grid-template-columns:minmax(0,1fr)}}
 </style>
+<script>
+window.nibrasRefreshLocation = function () {
+  const button = document.getElementById('locateBtn');
+  if (button) button.click();
+};
+</script>
 </body></html>

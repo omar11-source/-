@@ -32,7 +32,7 @@
     if (granted) {
       try { localStorage.setItem('nibras_permission_prompted','1'); } catch (e) {}
       if (dialog && dialog.open) dialog.close();
-      window.NibrasAndroid.requestExactAlarmPermission();
+      // Android completes the first-run permission flow in MainActivity.
     }
     queue();
   };
