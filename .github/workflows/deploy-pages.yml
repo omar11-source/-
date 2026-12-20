@@ -53,6 +53,14 @@ jobs:
           p.write_text(s, encoding="utf-8")
           PY
 
+      - name: Prepare offline web app
+        run: |
+          if ! command -v convert >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
+          python3 .github/scripts/prepare-pwa.py
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
