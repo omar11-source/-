@@ -236,7 +236,7 @@ function calculateStats_() {
   return result;
 }
 
-/** Run once to create/update the Google Sheets dashboard. Existing Events and Downloads data are retained. */
+/** Run to create/update the dashboard. Existing Events and Downloads data are retained. */
 function setupDashboard() {
   getOrCreateEventsSheet_();
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -387,6 +387,16 @@ function createDailyDownloadTrigger() {
   });
   if (!exists) {
     ScriptApp.newTrigger('recordGitHubDownloadSnapshot').timeBased().everyDays(1).atHour(3).create();
+  }
+}
+
+/** Optional: run once to refresh the Dashboard automatically every five minutes. */
+function createDashboardRefreshTrigger() {
+  const exists = ScriptApp.getProjectTriggers().some(function (t) {
+    return t.getHandlerFunction() === 'setupDashboard';
+  });
+  if (!exists) {
+    ScriptApp.newTrigger('setupDashboard').timeBased().everyMinutes(5).create();
   }
 }
 
