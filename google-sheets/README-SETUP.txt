@@ -19,8 +19,9 @@ PART B — Configure GitHub download counts
 2. Add GITHUB_OWNER = your GitHub username or organization.
 3. Add GITHUB_REPO = your repository name.
 4. Return to the script editor and run setupDashboard once to create the summary tab.
-5. Run recordGitHubDownloadSnapshot once.
-6. Optionally run createDailyDownloadTrigger once to record a daily snapshot automatically.
+5. Run createDashboardRefreshTrigger once to refresh Dashboard every five minutes.
+6. Run recordGitHubDownloadSnapshot once.
+7. Optionally run createDailyDownloadTrigger once to record a daily snapshot automatically.
 7. The Downloads tab records cumulative download counts for assets attached to GitHub Releases, and Dashboard summarizes the main numbers.
 
 WHAT THE NUMBERS MEAN
