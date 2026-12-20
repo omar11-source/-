@@ -2,18 +2,30 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102d28">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#efebe2">
 <title>نبراس الحق</title>
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f2e9;color:#17362f;font-family:Tahoma,Arial,sans-serif}
-main{width:min(90vw,600px);text-align:center;padding:24px}
-.links{display:grid;gap:12px;margin-top:22px}
-a{display:block;padding:15px;border-radius:14px;text-decoration:none;font-weight:bold}
-.android{background:#1d5b4b;color:white}.web{background:#d7b875;color:#17362f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#efebe2;color:#17362f;font-family:Tahoma,Arial,sans-serif}
+main{width:min(calc(100% - 56px),600px);text-align:center;padding:24px 0}
+h1{margin:0 0 24px;color:#1d5b4b;font-size:clamp(34px,7vw,46px);line-height:1.35}
+p{margin:0 auto 32px;font-size:clamp(18px,4vw,22px);line-height:1.8}
+.links{display:grid;gap:16px}
+a{display:block;padding:18px 12px;border-radius:16px;text-decoration:none;font-size:clamp(17px,3.8vw,22px);font-weight:bold;line-height:1.4}
+a:focus-visible{outline:3px solid #17362f;outline-offset:3px}
+.android{background:#1d5b4b;color:white}
+.web{background:#d7b875;color:#17362f}
 </style>
 </head>
-<body><main><h1>نبراس الحق</h1><p>اختر النسخة المناسبة لجهازك.</p>
-<div class="links"><a class="android" id="apkBuild" href="https://github.com/omar11-source/-/releases/latest/download/app-debug.apk">تنزيل APK مباشرة</a>
-<a class="web" href="./">فتح نسخة الويب</a></div></main>
-</body></html>
+<body>
+<main>
+<h1>نبراس الحق</h1>
+<p>اختر النسخة المناسبة لجهازك.</p>
+<div class="links">
+<a class="android" href="https://github.com/omar11-source/-/releases/latest/download/app-debug.apk">تحميل تطبيق أندرويد</a>
+<a class="web" href="./">فتح نبراس للآيفون</a>
+</div>
+</main>
+</body>
+</html>
