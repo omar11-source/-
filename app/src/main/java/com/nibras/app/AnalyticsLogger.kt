@@ -12,7 +12,7 @@ import kotlin.concurrent.thread
 object AnalyticsLogger {
     private const val PREFS = "nibras_analytics"
     private const val INSTALL_ID = "install_id"
-    private const val FIRST_OPEN_SENT = "first_open_sent"
+    private const val FIRST_OPEN_SENT_ENDPOINT = "first_open_sent_endpoint"
 
     fun recordAppLaunch(context: Context) {
         val appContext = context.applicationContext
@@ -23,21 +23,27 @@ object AnalyticsLogger {
             prefs.edit().putString(INSTALL_ID, installId).apply()
         }
         val stableId = installId!!
-        if (!prefs.getBoolean(FIRST_OPEN_SENT, false)) {
-            send("first_open", stableId, appContext) {
-                prefs.edit().putBoolean(FIRST_OPEN_SENT, true).apply()
+        val endpoint = AnalyticsConfig.GOOGLE_SHEETS_WEB_APP_URL
+        if (prefs.getString(FIRST_OPEN_SENT_ENDPOINT, null) != endpoint) {
+            send("first_open", stableId, appContext, endpoint) {
+                prefs.edit().putString(FIRST_OPEN_SENT_ENDPOINT, endpoint).apply()
             }
         }
-        send("app_open", stableId, appContext, null)
+        send("app_open", stableId, appContext, endpoint, null)
     }
 
-    private fun send(event: String, installId: String, context: Context, onSuccess: (() -> Unit)?) {
-        val endpoint = AnalyticsConfig.GOOGLE_SHEETS_WEB_APP_URL
+    private fun send(
+        event: String,
+        installId: String,
+        context: Context,
+        endpoint: String,
+        onSuccess: (() -> Unit)?
+    ) {
         if (!endpoint.startsWith("https://script.google.com/")) return
         val payload = JSONObject().apply {
             put("event", event)
             put("install_id", installId)
-            put("app_version", "1.0")
+            put("app_version", BuildConfig.VERSION_NAME)
             put("platform", "Android")
             put("sdk", Build.VERSION.SDK_INT)
         }.toString()
