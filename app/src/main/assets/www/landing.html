@@ -14,5 +14,11 @@ a{display:block;padding:15px;border-radius:14px;text-decoration:none;font-weight
 </style>
 </head>
 <body><main><h1>نبراس الحق</h1><p>اختر النسخة المناسبة لجهازك.</p>
-<div class="links"><a class="android" href="https://github.com/omar11-source/-/releases/latest/download/app-debug.apk">تنزيل تطبيق Android</a>
-<a class="web" href="./">فتح نسخة الويب</a></div></main></body></html>
+<div class="links"><a class="android" id="apkBuild" href="https://github.com/omar11-source/-/actions/workflows/build-apk.yml?query=branch%3Amain">تحميل APK من آخر بناء</a>
+<a class="web" href="./">فتح نسخة الويب</a></div><p>يفتح رابط Android صفحة البناء. يلزم تسجيل الدخول إلى GitHub لتنزيل ملف البناء المضغوط.</p></main>
+<script>
+fetch('https://api.github.com/repos/omar11-source/-/actions/workflows/build-apk.yml/runs?branch=main&status=success&per_page=1')
+  .then(r => r.ok ? r.json() : null)
+  .then(data => { const run = data && data.workflow_runs && data.workflow_runs[0]; if (run) document.getElementById('apkBuild').href = run.html_url; })
+  .catch(() => {});
+</script></body></html>
