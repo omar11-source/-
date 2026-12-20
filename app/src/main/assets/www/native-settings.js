@@ -43,3 +43,17 @@
   setInterval(sync, 300000);
   sync();
 })();
+
+(function () {
+  const verseExplanation = document.getElementById('dedicationDialogAyahRu');
+  if (!verseExplanation) return;
+  verseExplanation.hidden = true;
+  verseExplanation.style.display = 'none';
+  function clearExplanation() {
+    if (verseExplanation.textContent) verseExplanation.textContent = '';
+  }
+  clearExplanation();
+  new MutationObserver(clearExplanation).observe(verseExplanation, {
+    childList: true, characterData: true, subtree: true
+  });
+})();
