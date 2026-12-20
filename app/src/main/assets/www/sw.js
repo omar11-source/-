@@ -1,5 +1,5 @@
 const CACHE = "nibras-web-__BUILD_ID__";
-const SHELL = ["./", "./index.html", "./landing.html", "./manifest.webmanifest", "./pwa.js", "./native-settings.js", "./icon-192.png", "./icon-512.png"];
+const SHELL = ["./", "./index.html", "./landing.html", "./manifest.webmanifest", "./pwa.js", "./native-settings.js", "./dhikr-baqiyat.m4a", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });

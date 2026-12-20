@@ -57,3 +57,80 @@
     childList: true, characterData: true, subtree: true
   });
 })();
+
+// Format visible times without changing the 24-hour values used for calculations.
+window.t12 = function (time) {
+  if (!time) return '';
+  const [hour, minute] = time.split(':').map(Number);
+  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return '';
+  return (hour % 12 || 12) + ':' + String(minute).padStart(2, '0') + (hour < 12 ? ' ص' : ' م');
+};
+for (const render of [window.renderHome, window.renderPrayer, window.renderChecks]) {
+  if (typeof render === 'function') { try { render(); } catch (_) {} }
+}
+(function () {
+  const section = document.querySelector('#adhkar .grid');
+  if (!section) return;
+  const native = !!window.NibrasBridge;
+  const key = 'nibras_dhikr_audio_enabled';
+  const card = document.createElement('div');
+  card.className = 'card span-12';
+  card.innerHTML = '<h3>التذكير الصوتي للأذكار</h3>' +
+    '<p class="muted">صوت الباقيات الصالحات لأذكار الصباح والمساء والنوم.</p>' +
+    '<p>الصباح 7:00 ص · المساء 5:00 م · النوم 10:00 م</p>' +
+    '<div class="actions"><button type="button" class="btn" id="dhikrAudioToggle"></button>' +
+    '<button type="button" class="btn" id="dhikrAudioTest">تجربة الصوت</button></div>' +
+    '<p class="muted" id="dhikrAudioNote" role="status"></p>';
+  section.prepend(card);
+  const toggle = card.querySelector('#dhikrAudioToggle');
+  const test = card.querySelector('#dhikrAudioTest');
+  const note = card.querySelector('#dhikrAudioNote');
+  const audio = new Audio('./dhikr-baqiyat.m4a');
+  let enabled = false;
+  try { enabled = native ? NibrasBridge.isDhikrAudioEnabled() : localStorage.getItem(key) === '1'; } catch (_) {}
+  function render() {
+    toggle.textContent = enabled ? 'إيقاف التذكير الصوتي' : 'تفعيل التذكير الصوتي';
+    toggle.setAttribute('aria-pressed', String(enabled));
+    note.textContent = native ? 'قد تتأخر التذكيرات حسب إعدادات أندرويد.' : 'يعمل الصوت في المتصفح أثناء فتح الصفحة، وقد يتطلب السماح بتشغيل الصوت.';
+  }
+  function play() {
+    audio.currentTime = 0;
+    audio.play().catch(() => { note.textContent = 'تعذر تشغيل الصوت. اضغط تجربة الصوت للسماح به.'; });
+  }
+  toggle.onclick = () => {
+    enabled = !enabled;
+    try {
+      if (native) NibrasBridge.setDhikrAudioEnabled(enabled);
+      else localStorage.setItem(key, enabled ? '1' : '0');
+    } catch (_) {}
+    if (!enabled) audio.pause();
+    render();
+  };
+  test.onclick = () => {
+    if (!audio.paused) { audio.pause(); test.textContent = 'تجربة الصوت'; }
+    else { play(); test.textContent = 'إيقاف التجربة'; }
+  };
+  audio.addEventListener('ended', () => { test.textContent = 'تجربة الصوت'; });
+  if (!native) {
+    const times = [[7,0],[17,0],[22,0]];
+    function check() {
+      if (!enabled || document.hidden) return;
+      const d = new Date();
+      const day = [d.getFullYear(), d.getMonth()+1, d.getDate()].join('-');
+      times.forEach(([h,m], i) => {
+        const stamp = 'nibras_dhikr_audio_' + i;
+        if (d.getHours() === h && d.getMinutes() === m) {
+          try {
+            if (localStorage.getItem(stamp) === day) return;
+            localStorage.setItem(stamp, day);
+          } catch (_) { return; }
+          play();
+        }
+      });
+    }
+    setInterval(check, 15000);
+    document.addEventListener('visibilitychange', check);
+    check();
+  }
+  render();
+})();

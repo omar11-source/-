@@ -53,6 +53,12 @@ class NibrasAndroid(private val activity: Activity) {
 }
 
 class NibrasBridge(private val context: Context) {
+    @JavascriptInterface fun isDhikrAudioEnabled(): Boolean =
+        context.getSharedPreferences("nibras_dhikr_audio", Context.MODE_PRIVATE).getBoolean("enabled", true)
+    @JavascriptInterface fun setDhikrAudioEnabled(enabled: Boolean) {
+        context.getSharedPreferences("nibras_dhikr_audio", Context.MODE_PRIVATE).edit().putBoolean("enabled", enabled).apply()
+        if (!enabled) context.stopService(Intent(context, DhikrPlaybackService::class.java))
+    }
     @JavascriptInterface fun syncSettings(json: String) {
         PrayerAlarmScheduler.update(context.applicationContext, json)
     }

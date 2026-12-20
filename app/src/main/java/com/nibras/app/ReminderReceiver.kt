@@ -21,6 +21,17 @@ class ReminderReceiver : BroadcastReceiver() {
         val notification = builder.setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(title).setContentText(body).setAutoCancel(true).build()
         try { manager.notify(id, notification) } catch (_: SecurityException) { }
+        if (id in setOf(1001, 1002, 1005)) {
+            val enabled = context.getSharedPreferences("nibras_dhikr_audio", Context.MODE_PRIVATE).getBoolean("enabled", true)
+            if (enabled && !AdhanPlaybackService.active) {
+                val audio = Intent(context, DhikrPlaybackService::class.java).putExtra("title", title)
+                try {
+                    if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(audio) else context.startService(audio)
+                } catch (_: Exception) { }
+            }
+            ReminderScheduler.scheduleAll(context)
+            return
+        }
         // Text-to-speech is requested at reminder time; Android/device policies may limit background playback.
         lateinit var tts: TextToSpeech
         tts = TextToSpeech(context.applicationContext) { status ->
